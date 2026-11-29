@@ -1,0 +1,36 @@
+{
+  "projects": [
+    {
+      "name": "Atlas Search",
+      "owner": "Mina Patel",
+      "status": "Active",
+      "recentActivity": "Search filters merged · 2 hours ago",
+      "priority": "High",
+      "summary": "Improve how teammates find docs, owners, and answers across the workspace."
+    },
+    {
+      "name": "Northstar Onboarding",
+      "owner": "Jordan Lee",
+      "status": "At risk",
+      "recentActivity": "Pilot feedback review · Yesterday",
+      "priority": "High",
+      "summary": "Make the first week easier with a guided setup and clear starter tasks."
+    },
+    {
+      "name": "Signal Design System",
+      "owner": "Avery Chen",
+      "status": "Active",
+      "recentActivity": "Button guidelines updated · Monday",
+      "priority": "Medium",
+      "summary": "Create reusable, accessible interface patterns for product teams."
+    },
+    {
+      "name": "Greenlight Reports",
+      "owner": "Sam Rivera",
+      "status": "Planning",
+      "recentActivity": "Project brief drafted · Friday",
+      "priority": "Low",
+      "summary": "Give project leads a simple weekly view of progress and open questions."
+    }
+  ]
+}

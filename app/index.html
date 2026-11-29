@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A quick, contributor-friendly view of project progress and priorities.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="page-shell">
+        <p class="eyebrow">Team workspace</p>
+        <h1>Project Pulse</h1>
+        <p class="intro">A clear view of what’s moving, who’s leading, and where a hand could help.</p>
+      </div>
+    </header>
+    <main class="page-shell">
+      <section class="dashboard" aria-label="Project dashboard">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The latest</p>
+            <h2>Projects</h2>
+          </div>
+          <p class="section-note">A snapshot for everyone building together</p>
+        </div>
+        <p class="dashboard-status" id="dashboard-status" role="status" aria-live="polite" aria-atomic="true">Loading projects…</p>
+        <div class="project-grid" id="project-grid"></div>
+      </section>
+    </main>
+    <script>
+      const projectGrid = document.querySelector("#project-grid");
+      const dashboardStatus = document.querySelector("#dashboard-status");
+
+      const statusClassNames = new Map([
+        ["active", "active"],
+        ["at risk", "at-risk"],
+        ["planning", "planning"],
+        ["complete", "complete"],
+      ]);
+
+      const priorityClassNames = new Map([
+        ["high", "high"],
+        ["medium", "medium"],
+        ["low", "low"],
+      ]);
+
+      function createTextElement(tagName, className, text) {
+        const element = document.createElement(tagName);
+        element.className = className;
+        element.textContent = text;
+        return element;
+      }
+
+      function createMetadata(label, value, valueClassName = "") {
+        const item = document.createElement("div");
+        item.className = "project-metadata";
+
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const description = document.createElement("dd");
+        description.textContent = value;
+        if (valueClassName) {
+          description.className = valueClassName;
+        }
+
+        item.append(term, description);
+        return item;
+      }
+
+      function isProject(project) {
+        return project !== null
+          && typeof project === "object"
+          && ["name", "owner", "status", "recentActivity", "priority", "summary"]
+            .every((key) => typeof project[key] === "string" && project[key].trim().length > 0);
+      }
+
+      function createProjectCard(project, index) {
+        const card = document.createElement("article");
+        card.className = "project-card";
+
+        const heading = createTextElement("h3", "project-name", project.name);
+        heading.id = `project-name-${index}`;
+        card.setAttribute("aria-labelledby", heading.id);
+        const summary = createTextElement("p", "project-summary", project.summary);
+        const metadata = document.createElement("dl");
+        metadata.className = "project-details";
+
+        const statusKey = project.status.trim().toLowerCase();
+        const priorityKey = project.priority.trim().toLowerCase();
+        const statusClass = statusClassNames.get(statusKey) ?? "neutral";
+        const priorityClass = priorityClassNames.get(priorityKey) ?? "neutral";
+
+        metadata.append(
+          createMetadata("Owner", project.owner),
+          createMetadata("Status", project.status, `badge badge-status badge-${statusClass}`),
+          createMetadata("Recent activity", project.recentActivity),
+          createMetadata("Priority", project.priority, `badge badge-priority badge-${priorityClass}`),
+        );
+        card.append(heading, summary, metadata);
+        return card;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch("project-data.json");
+          if (!response.ok) {
+            throw new Error(`The project data request failed (${response.status}).`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects) || !data.projects.every(isProject)) {
+            throw new Error("Project data is missing or has an invalid format.");
+          }
+
+          if (data.projects.length === 0) {
+            dashboardStatus.textContent = "No projects to show yet. Check back when a project is added.";
+            return;
+          }
+
+          const cards = data.projects.map(createProjectCard);
+          projectGrid.replaceChildren(...cards);
+          dashboardStatus.textContent = `${cards.length} ${cards.length === 1 ? "project" : "projects"} ready to explore.`;
+        } catch (error) {
+          dashboardStatus.remove();
+          const alert = createTextElement(
+            "p",
+            "dashboard-error",
+            `Projects couldn’t be loaded. ${error instanceof Error ? error.message : "Check the project data and try again."}`,
+          );
+          alert.setAttribute("role", "alert");
+          projectGrid.before(alert);
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
